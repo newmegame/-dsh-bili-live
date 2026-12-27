@@ -2,8 +2,11 @@
 
 在 DeepSeek Harness 的 Web 界面里加一个「B站直播助手」面板：连到指定直播间的弹幕流，按关键词规则或 AI 生成回复，扫码登录后以你的 B 站账号发出弹幕。
 
-- 安装：见 [安装说明.md](安装说明.md)
-- 发布到 GitHub / npm、收录进 DSH 社区：见 [PUBLISH.md](PUBLISH.md)
+## 安装
+
+在 DSH 里对助手说「安装插件 `@amane779/dsh-bili-live`」，或调用 `plugin_manager` 的 `install_bundle` 安装 `@amane779/dsh-bili-live@1.0.0`（npm 官方源）。装好后刷新 DSH 页面即可。
+
+此前装过本地链接版 `@local/dsh-bili-live` 的，先卸载旧版再装这个包；设置和登录状态保存在 `%DSH_HOME%\bili-live`，不会因为换包而丢失。
 
 ## 能做什么
 

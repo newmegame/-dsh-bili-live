@@ -1,20 +1,12 @@
 {
-  "name": "@local/dsh-bili-live",
+  "name": "@amane779/dsh-bili-live",
   "version": "1.0.0",
   "type": "module",
   "description": "Bilibili live assistant: danmaku monitoring and automatic replies from a DSH panel.",
-  "license": "MIT",
-  "author": "dsh-bili-live contributors",
-  "keywords": [
-    "dsh",
-    "dsh-plugin",
-    "deepseek-harness",
-    "bilibili",
-    "live",
-    "danmaku",
-    "chatbot",
-    "auto-reply"
-  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -29,8 +21,6 @@
     "cordis.patch.yml",
     "README.md",
     "安装说明.md",
-    "PUBLISH.md",
-    "LICENSE",
     "locale/*.json",
     "icon.svg"
   ],

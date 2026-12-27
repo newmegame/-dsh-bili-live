@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/dsh-bili-live',
+  id: '@amane779/dsh-bili-live',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -7,14 +7,23 @@ window.__ModuleLoader__.load({
 
     const BASE = '/bili-live';
 
-    async function api(path, body) {
+    async function api(path, body, method) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 25000);
+      // 有 body 的接口默认走 POST；像 /disconnect、/logout、/login/start 这种
+      // 「POST 但没有请求体」的接口必须显式传 method，不然会被当成 GET 打到同一个
+      // 路径上，服务端没有对应的 GET 分支，界面就只能看到 404 那种报错。
+      const verb = method || (body === undefined ? 'GET' : 'POST');
       let res;
       try {
         res = await fetch(BASE + path, {
-          method: body === undefined ? 'GET' : 'POST',
-          headers: body === undefined ? {} : { 'content-type': 'application/json', 'x-bili-live': '1' },
+          method: verb,
+          headers:
+            verb === 'GET'
+              ? {}
+              : body === undefined
+                ? { 'x-bili-live': '1' }
+                : { 'content-type': 'application/json', 'x-bili-live': '1' },
           body: body === undefined ? undefined : JSON.stringify(body),
           signal: controller.signal,
         });
@@ -377,7 +386,7 @@ window.__ModuleLoader__.load({
           current ? { ...current, status: { ...current.status, connected: false, connecting: false } } : current,
         );
         try {
-          const snapshot = await api('/disconnect');
+          const snapshot = await api('/disconnect', undefined, 'POST');
           apply(snapshot);
           setNotice('已断开直播间');
         } catch (err) {
@@ -401,7 +410,7 @@ window.__ModuleLoader__.load({
             : current,
         );
         try {
-          const snapshot = await api('/logout');
+          const snapshot = await api('/logout', undefined, 'POST');
           apply(snapshot);
           setNotice('已退出登录');
         } catch (err) {
@@ -434,7 +443,7 @@ window.__ModuleLoader__.load({
         setError('');
         setNotice('');
         try {
-          const snapshot = await api('/login/start');
+          const snapshot = await api('/login/start', undefined, 'POST');
           apply(snapshot);
           if (snapshot?.loginFlow?.qr) {
             setLocalQr(snapshot.loginFlow.qr);
@@ -449,7 +458,7 @@ window.__ModuleLoader__.load({
 
       const cancelLogin = async () => {
         setLocalQr(null);
-        await run(() => api('/login/cancel'), '已取消');
+        await run(() => api('/login/cancel', undefined, 'POST'), '已取消');
       };
 
       const saveCookieLogin = async () => {
@@ -1147,7 +1156,7 @@ window.__ModuleLoader__.load({
             {
               title: '实时弹幕',
               description: `${recent.length} 条 · 收到 ${stats.received} / 生成 ${stats.generated} / 已发 ${stats.sent} / 预演 ${stats.dry} / 失败 ${stats.failed} / 拦截 ${stats.blocked || 0}`,
-              right: h(Btn, { kind: 'ghost', onClick: () => run(() => api('/clear')) }, '清空'),
+              right: h(Btn, { kind: 'ghost', onClick: () => run(() => api('/clear', undefined, 'POST')) }, '清空'),
             },
             recent.length === 0
               ? h('div', { style: { fontSize: 12.5, color: T.muted, padding: '18px 0' } }, status.connected ? '已连接，等待弹幕…' : '连接直播间后这里会实时显示弹幕和回复。')
